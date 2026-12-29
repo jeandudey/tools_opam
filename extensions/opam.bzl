@@ -144,16 +144,25 @@ local_path_override(module_name = "cwalk", path = "{}")
     # Bazel deletes the extension's working directory, which holds the nested
     # build, once the extension has run. The repository rules run the tool
     # later, so keep a copy, named after its content, in the data directory.
-    res = mctx.execute(["sha256sum", config_pkg_tool])
-    if res.return_code != 0:
-        fail("cannot hash the config tool: %s" % res.stderr)
+    # The tool reads files from its runfiles tree, so that is copied too.
     data_home = mctx.getenv("XDG_DATA_HOME") or (mctx.getenv("HOME") + "/.local/share")
-    stable = "{}/obazl/tools/config-{}".format(data_home, res.stdout[:16])
-    res = mctx.execute(["sh", "-c", 'mkdir -p "$(dirname "$2")" && cp "$1" "$2.$$" && mv -f "$2.$$" "$2"',
-                        "sh", config_pkg_tool, stable])
+    res = mctx.execute(["sh", "-c", """
+set -e
+tool=$1
+hash=$( (sha256sum < "$tool"; cd "$tool.runfiles" && find -L . -type f ! -name MANIFEST | LC_ALL=C sort | xargs sha256sum) | sha256sum | cut -c1-16)
+out=$2/config-$hash
+if [ ! -e "$out/config" ]; then
+    mkdir -p "$2"
+    tmp=$(mktemp -d "$2/tmp.XXXXXX")
+    cp "$tool" "$tmp/config"
+    cp -RL "$tool.runfiles" "$tmp/config.runfiles"
+    mv "$tmp" "$out" 2>/dev/null || rm -rf "$tmp"
+fi
+printf %s "$out/config"
+""", "sh", config_pkg_tool, data_home + "/obazl/tools"])
     if res.return_code != 0:
         fail("cannot copy the config tool: %s" % res.stderr)
-    config_pkg_tool = mctx.path(stable)
+    config_pkg_tool = mctx.path(res.stdout)
 
     return config_pkg_tool
 
