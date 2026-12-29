@@ -4,6 +4,8 @@ package(default_visibility = ["//visibility:public"])
 
 alias(name = "lib", actual = ":ffi")
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
 cc_library(
     name = "ffi",
     hdrs = glob(["caml/**"]),
