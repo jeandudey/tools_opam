@@ -924,7 +924,7 @@ EXPORT void emit_ocaml_bin_symlinks(UT_string *dst_dir,
     /* utstring_printf(opam_switch_bin, "%s/bin", opam_switch_pfx); */
     LOG_DEBUG(0, "opening src_dir for read: %s", opam_switch_bin);
     DIR *srcd = opendir(opam_switch_bin);
-    if (dst == NULL) {
+    if (srcd == NULL) {
         fprintf(stderr, "Unable to opendir for symlinking toolchain: %s\n",
                 opam_switch_bin);
         /* this can happen if a related pkg is not installed */
@@ -997,7 +997,7 @@ EXPORT void emit_ocaml_sdkbin_symlinks(UT_string *dst_dir,
 
     LOG_DEBUG(0, "opening src_dir for read: %s", sdk_bin);
     DIR *srcd = opendir(sdk_bin);
-    if (dst == NULL) {
+    if (srcd == NULL) {
         fprintf(stderr, "Unable to opendir for symlinking toolchain: %s\n", sdk_bin);
         /* this can happen if a related pkg is not installed */
         /* example, see topkg and topkg-care */
