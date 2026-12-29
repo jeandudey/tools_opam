@@ -514,7 +514,6 @@ void emit_bazel_cmxs_attr(FILE* ostream,
      */
 
     /* NB: 'property' will be 'archive' or 'plugin' (?) */
-    fprintf(ostream, "%*scmxs", level*spfactor, sp);
 
     UT_string *cmtag;  /* i.e. flag */
     utstring_new(cmtag);
@@ -572,7 +571,8 @@ void emit_bazel_cmxs_attr(FILE* ostream,
                 }
             }
             if (strncmp(utstring_body(cmtag), "cmxa", 4) == 0) {
-                fprintf(ostream, " = \"%s\",\n", utstring_body(label));
+                fprintf(ostream, "%*scmxs = \"%s\",\n",
+                        level*spfactor, sp, utstring_body(label));
             }
         }
         utstring_free(label);
