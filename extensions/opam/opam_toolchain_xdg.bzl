@@ -151,9 +151,8 @@ def _create_switch(mctx, opambin, opam_version,
             print("stderr: %s" % res.stderr)
             fail("cmd failure: %s" % cmd)
 
-    ocaml_version = None
-
-    return switch_id, ocaml_version
+    # The switch is named after the compiler version it was created with.
+    return switch_id, str(switch_id)
 
 ################
 def config_xdg_toolchain(mctx,
