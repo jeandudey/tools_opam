@@ -369,6 +369,7 @@ LOCAL void emit_bazel_archive_attr(FILE* ostream,
 
     /* lhs */
     fprintf(ostream, "    archive  =  select({\n");
+    long branches_start = ftell(ostream);
 
     /* iter over archive(byte), archive(native) */
     for (int i = 0; i < settings_ct; i++) {
@@ -452,6 +453,11 @@ LOCAL void emit_bazel_archive_attr(FILE* ostream,
         utstring_free(label);
     next:
         ;
+    }
+    /* An empty select can never resolve, so packages that have no archive
+       at all, such as virtual ones, get a default. */
+    if (ftell(ostream) == branches_start) {
+        fprintf(ostream, "        \"//conditions:default\": None,\n");
     }
     fprintf(ostream,
             "    }, no_match_error=\"Bad platform\"),\n");
