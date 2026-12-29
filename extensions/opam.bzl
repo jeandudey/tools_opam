@@ -54,10 +54,14 @@ bazel_dep(name = "rules_ocaml", version = "3.0.0.beta.1")
 local_path_override(module_name = "tools_opam", path = "{}")
 local_path_override(module_name = "findlibc", path = "{}")
 local_path_override(module_name = "runfiles", path = "{}")
+local_path_override(module_name = "rules_ocaml", path = "{}")
+local_path_override(module_name = "obazl_tools_cc", path = "{}")
                """.format(
                   mctx.path(Label("//extensions:opam.bzl")).dirname.dirname,
                   mctx.path(Label("@findlibc//lib/parser:BUILD.bazel")).dirname.dirname.dirname,
                   mctx.path(Label("@runfiles//lib:BUILD.bazel")).dirname.dirname,
+                  mctx.path(Label("@rules_ocaml//build:BUILD.bazel")).dirname.dirname,
+                  mctx.path(Label("@obazl_tools_cc//lib/utils:BUILD.bazel")).dirname.dirname.dirname,
               )
               )
 
