@@ -52,7 +52,13 @@ bazel_dep(name = "rules_ocaml", version = "3.0.0.beta.1")
 # Build the tool from the tools_opam in use, which the root module may have
 # overridden, not from the registry's copy.
 local_path_override(module_name = "tools_opam", path = "{}")
-               """.format(mctx.path(Label("//extensions:opam.bzl")).dirname.dirname)
+local_path_override(module_name = "findlibc", path = "{}")
+local_path_override(module_name = "runfiles", path = "{}")
+               """.format(
+                  mctx.path(Label("//extensions:opam.bzl")).dirname.dirname,
+                  mctx.path(Label("@findlibc//lib/parser:BUILD.bazel")).dirname.dirname.dirname,
+                  mctx.path(Label("@runfiles//lib:BUILD.bazel")).dirname.dirname,
+              )
               )
 
     HOME = mctx.getenv("HOME")
