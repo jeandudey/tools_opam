@@ -187,7 +187,7 @@ LOCAL void _opam_libpkg_handler(char *obazl_pfx, char *pkg_name)
             || (errno == -2)) {
             empty_pkg = true;
             LOG_WARN(1, "Empty META file: %s", utstring_body(meta_path));
-            pkg = (struct obzl_meta_package*)calloc(sizeof(struct obzl_meta_package), 1);
+            pkg = (struct obzl_meta_package*)calloc(1, sizeof(struct obzl_meta_package));
             char *fname = strdup(utstring_body(meta_path));
             pkg->name      = package_name_from_file_name(fname);
             char *x = strdup(pkg->name);

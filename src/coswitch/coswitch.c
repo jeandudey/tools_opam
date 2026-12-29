@@ -326,7 +326,7 @@ void pkg_handler(char *switch_pfx,
             /* check dune-package for installed executables */
             /* chdir(old_cwd); */
 
-            pkg = (struct obzl_meta_package*)calloc(sizeof(struct obzl_meta_package), 1);
+            pkg = (struct obzl_meta_package*)calloc(1, sizeof(struct obzl_meta_package));
             char *fname = strdup(utstring_body(meta_path));
             pkg->name      = package_name_from_file_name(fname);
             /* pkg->name      = pkg_dir; */
