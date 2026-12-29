@@ -48,7 +48,11 @@ module(
 
 bazel_dep(name = "tools_opam",  version="1.0.0.beta.1")
 bazel_dep(name = "rules_ocaml", version = "3.0.0.beta.1")
-               """
+
+# Build the tool from the tools_opam in use, which the root module may have
+# overridden, not from the registry's copy.
+local_path_override(module_name = "tools_opam", path = "{}")
+               """.format(mctx.path(Label("//extensions:opam.bzl")).dirname.dirname)
               )
 
     HOME = mctx.getenv("HOME")
@@ -84,7 +88,6 @@ bazel_dep(name = "rules_ocaml", version = "3.0.0.beta.1")
                "--registry=https://raw.githubusercontent.com/obazl/registry/main/",
                "--registry=https://bcr.bazel.build",
                "--lockfile_mode=off",
-               "--ignore_dev_dependency",
                "--compilation_mode", "fastbuild",
                "@tools_opam//extensions/config"]
     if verbosity > 1:
