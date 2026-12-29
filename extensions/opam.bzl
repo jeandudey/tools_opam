@@ -350,6 +350,12 @@ use_repo(opam_dev, "dbg")
                 if version or name not in versions:
                     versions[name] = version
 
+    # Several modules may ask for the same package.
+    direct_deps = {name: None for name in direct_deps}.keys()
+    dev_deps = {name: None for name in dev_deps if name not in direct_deps}.keys()
+    direct_deps = list(direct_deps)
+    dev_deps = list(dev_deps)
+
     if "stublibs" in direct_deps:
         stublibs_direct   = True
         stublibs_indirect = False
