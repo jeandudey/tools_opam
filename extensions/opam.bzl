@@ -342,6 +342,14 @@ use_repo(opam_dev, "dbg")
     # lists it in pkgs. In that case it will be listed as
     # a direct dep and the user must also import it
     # with use_repo.
+    # Requested versions, "" meaning any. The root module has the last word.
+    versions = {"utop": utop} if utop else {}
+    for m in sorted(mctx.modules, key = lambda m: m.is_root):
+        for cfg in m.tags.deps:
+            for name, version in cfg.pkgs.items():
+                if version or name not in versions:
+                    versions[name] = version
+
     if "stublibs" in direct_deps:
         stublibs_direct   = True
         stublibs_indirect = False
@@ -392,6 +400,7 @@ use_repo(opam_dev, "dbg")
              opam_version,
              ocaml_version,
              direct_deps + dev_deps,
+             versions,
              debug,
              opam_verbosity,
              verbosity)
@@ -649,7 +658,7 @@ ocaml_module(name="A", struct="a.ml", deps=["@opam.ounit2//lib"],...)
                     default = "5.3.0"
                 ),
                 "pkgs": attr.string_dict(
-                    doc = "List of opam pkg Ids",
+                    doc = "opam packages, mapped to the version to install (\"\" for any)",
                     # mandatory = True,
                   allow_empty = False
                 ),

@@ -131,3 +131,50 @@ def opam_install_pkg(rctx,
         print("stderr: %s" % res.stderr)
         fail("cmd failure")
 
+
+###########################
+def _installed_versions(mctx, opambin, root, switch):
+    res = mctx.execute([opambin, "list", "--installed", "--short",
+                        "--columns=name,version", "--root", root,
+                        "--switch", switch])
+    if res.return_code != 0:
+        fail("cannot list installed opam packages: %s" % res.stderr)
+    installed = {}
+    for line in res.stdout.splitlines():
+        words = [w for w in line.split(" ") if w]
+        if len(words) == 2:
+            installed[words[0]] = words[1]
+    return installed
+
+def _is_satisfied(pkg, versions, installed):
+    version = versions.get(pkg)
+    return pkg in installed and (not version or installed[pkg] == version)
+
+def opam_install_pinned(mctx, opambin, root, switch, pkgs, versions, opam_verbosity):
+    """Installs `pkgs`, at the version `versions` gives for each one, if any."""
+    installed = _installed_versions(mctx, opambin, root, switch)
+    missing = [p for p in pkgs if not _is_satisfied(p, versions, installed)]
+    if not missing:
+        return
+
+    # One command for everything, pinned packages included, so that opam
+    # solves for them together and cannot move one to suit another.
+    atoms = []
+    for pkg in pkgs:
+        version = versions.get(pkg)
+        atoms.append("%s.%s" % (pkg, version) if version else pkg)
+    mctx.report_progress("Installing opam packages: %s" % " ".join(missing))
+    res = mctx.execute(
+        [opambin, "install", "--yes", "--root", root, "--switch", switch] + atoms,
+        timeout = 3600,
+        quiet = (opam_verbosity < 1),
+    )
+    if res.return_code != 0:
+        fail("opam install %s failed:\n%s\n%s" %
+             (" ".join(atoms), res.stdout, res.stderr))
+
+    installed = _installed_versions(mctx, opambin, root, switch)
+    for pkg in pkgs:
+        if not _is_satisfied(pkg, versions, installed):
+            fail("opam did not install %s %s (found %s)" %
+                 (pkg, versions.get(pkg, ""), installed.get(pkg)))

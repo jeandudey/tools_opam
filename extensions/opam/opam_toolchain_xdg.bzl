@@ -1,6 +1,5 @@
 load("opam_ops.bzl",
-     "opam_install_pkg",
-     "is_pkg_installed",
+     "opam_install_pinned",
      "file_exists", "run_cmd", "print_cwd", "print_tree")
 load("//extensions/opam:opam_checksums.bzl", "sha256")
 load("//extensions:colors.bzl",
@@ -159,6 +158,7 @@ def config_xdg_toolchain(mctx,
                          opam_version,
                          ocaml_version,
                          pkgs,
+                         versions,
                          debug,
                          opam_verbosity, verbosity):
 
@@ -271,20 +271,8 @@ def config_xdg_toolchain(mctx,
 
     SDKBIN = switch_bin
 
-    tot = len(pkgs)
-    for i,pkg in enumerate(pkgs):
-        if not is_pkg_installed(mctx, opambin, pkg,
-                                OPAMROOT, ocaml_version):
-            if verbosity > 1: print("\nInstalling pkg '{}'".format(pkg))
-            opam_install_pkg(mctx,
-                             opambin,
-                             pkg,
-                             switch_id,
-                             switch_pfx,
-                             SDKBIN,
-                             OPAMROOT,
-                             i+1, tot,
-                             debug, opam_verbosity, verbosity)
+    opam_install_pinned(mctx, opambin, OPAMROOT, switch_id,
+                        pkgs, versions, opam_verbosity)
 
     # get all installed pkgs
     cmd = [opambin,
