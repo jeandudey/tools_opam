@@ -68,6 +68,9 @@ LOCAL void emit_bazel_hdr(FILE* ostream)
 {
     fprintf(ostream,
             "load(\"@rules_ocaml//build:rules.bzl\", \"ocaml_import\")\n");
+    fprintf(ostream,
+            "load(\"@rules_cc//cc:cc_import.bzl\", \"cc_import\")\n"
+            "load(\"@rules_cc//cc:cc_library.bzl\", \"cc_library\")\n");
 
     //FIXME: only if --enable-jsoo passed
     /* fprintf(ostream, */
