@@ -707,7 +707,10 @@ Note that "archive" should only be used for archive files that are intended to b
             fprintf(ostream, ")\n\n");
         }
     } else {
-        if( rc == GLOB_NOMATCH ) {
+        /* Some findlib sub-packages have no directory, which GLOB_ERR
+           reports as an abort rather than as no match. */
+        if( rc == GLOB_NOMATCH
+            || (rc == GLOB_ABORTED && (errno == ENOENT || errno == ENOTDIR)) ) {
             LOG_DEBUG(0, "glob nomatch: %s", utstring_body(globber));
         } else {
             log_error("Some kinda glob error");
