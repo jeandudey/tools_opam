@@ -1,3 +1,4 @@
+load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 load("@rules_ocaml//build/_lib:ccdeps.bzl",
      "link_ccdeps", "dump_CcInfo")
 
